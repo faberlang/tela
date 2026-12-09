@@ -6,7 +6,7 @@
 # §5.2 naming resolutions). The old la `web:dom` provider dependency has
 # left `tela/src` after the browser flip (U4); the runtime symbols (`webDom*`)
 # are KEPT (the documented host-binding contract — §5.2). This module is
-# **import-free** (the G4-safe flat shape, mirroring the kernel).
+# import-free except tela:tela (for Action; see the import below).
 #
 # THE CONVERSION RECORD (byte-honest, DELIVERY done_when (d)): every public
 # symbol of faber-web/src/dom.fab has exactly one en counterpart here — 14
@@ -41,6 +41,10 @@
 #   LOCALE002 advisories (recorded, non-blocking — Q3 resolution: leave;
 #     they parse + emit): `local`, `width`, `alt`, `shift`, `id`, `status`,
 #     `ok`, `require`, `on` as field/fn names on this surface.
+
+# tela:tela supplies Action (the on_action payload): a binding module can
+# only name the genus types the faber product facade already knows.
+import from "tela:tela"
 
 @ public
 class Scope {
@@ -172,6 +176,12 @@ type FocusHandler = (FocusState) capture → void
 
 @ public
 type PointerLockHandler = (PointerLockState) capture → void
+
+@ public
+type ActionHandler = (tela.Action) capture → void
+
+@ public
+type HashHandler = (string) capture → void
 
 @ public
 fn scope(string selector) → Scope {
@@ -385,4 +395,44 @@ fn prevent_default(DomEvent event) → DomEvent {
 fn fetch_text(FetchRequest request) async → FetchResponse ⇥ string {
     print request
     return FetchResponse { status = 0, ok = false, body = "" }
+}
+
+# Replace the element's children with the given markup (tela.html_view
+# output). Focus survives: if the focused element was inside and carried a
+# data-tela identity, the new element with that identity takes focus and
+# the text selection back. Runtime binding: webDomHtmlSet.
+@ public
+fn html_set(Element element, string html) → void {
+    print element
+    print html
+}
+
+# One listener on root for event_name; fires handler only when the event
+# target sits inside a data-tela-marked element within root, so it keeps
+# working across html_set re-renders. Runtime binding: webDomOnAction.
+@ public
+fn on_action(Element root, string event_name, ActionHandler handler) → Subscription {
+    print root
+    print event_name
+    print handler
+    return Subscription { id = 0 }
+}
+
+@ public
+fn focus(Element element) → void {
+    print element
+}
+
+# location.hash, "" when empty. Runtime binding: webDomLocationHash.
+@ public
+fn location_hash() → string {
+    return ""
+}
+
+# Fires with the new location.hash on every hashchange. Runtime binding:
+# webDomOnHash.
+@ public
+fn on_hash(HashHandler handler) → Subscription {
+    print handler
+    return Subscription { id = 0 }
 }

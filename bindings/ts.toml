@@ -169,6 +169,31 @@ result = "FetchResponse"
 [shims.canvas2d]
 path = "runtime/canvas2d.ts"
 
+[functions."tela:dom.html_set"]
+symbol = "webDomHtmlSet"
+opener = "Element, string"
+result = "void"
+
+[functions."tela:dom.on_action"]
+symbol = "webDomOnAction"
+opener = "Element, string, ActionHandler"
+result = "Subscription"
+
+[functions."tela:dom.focus"]
+symbol = "webDomFocus"
+opener = "Element"
+result = "void"
+
+[functions."tela:dom.location_hash"]
+symbol = "webDomLocationHash"
+opener = ""
+result = "string"
+
+[functions."tela:dom.on_hash"]
+symbol = "webDomOnHash"
+opener = "HashHandler"
+result = "Subscription"
+
 [functions."tela:canvas2d.canvas2d_context"]
 symbol = "webCanvas2dContext"
 opener = "Element"

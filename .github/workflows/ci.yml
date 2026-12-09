@@ -58,6 +58,10 @@ jobs:
       - name: Take TypeScript
         run: npm install --global --no-fund --no-audit typescript@6.0.3 && tsc --version
 
+      - name: Check the DOM binding contract (check-contract)
+        working-directory: libs/tela
+        run: ./scripta/check-contract
+
       - name: Check the library source (check-src)
         working-directory: libs/tela
         env:
