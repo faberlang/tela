@@ -28,11 +28,12 @@ escape in the ordinary path. Design records are in [`docs/design/`](docs/design/
 ## Example
 
 ```fab
-import from "tela:tela" tela
+import from "norma:console"
+import from "tela:tela"
 
 main {
     let _ page ← tela.element_view(tela.html_space(), "p", [tela.text_view("hello")])
-    print tela.html_view(page)
+    console.out ⇇ "§\n"(tela.html_view(page) coalesce "")
 }
 ```
 

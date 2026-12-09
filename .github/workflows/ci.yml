@@ -1,6 +1,7 @@
-# Checks the tela library source with a released faber. It runs on a GitHub-hosted runner and builds
-# nothing: it downloads faber from faberlang/releases (default `faber-edge`, the newest build of
-# radix main) and runs scripta/check-src.
+# Checks the tela library source, and tela as imported by a consumer, with a released faber. It runs
+# on a GitHub-hosted runner and builds nothing: it downloads faber from faberlang/releases (default
+# `faber-edge`, the newest build of radix main) and runs scripta/check-src, check-consumer and
+# check-locale-la.
 #
 # The nightly run is what catches a Faber language change that breaks tela.
 name: CI
@@ -58,3 +59,19 @@ jobs:
         env:
           LIBRARY_HOME: ${{ github.workspace }}/libs
         run: ./scripta/check-src
+
+      # A file inside the repo is part of the tela package, so check-src never loads tela the way a
+      # consumer does. These two import it from outside, in English and in Latin.
+      - name: Import as an English consumer (check-consumer)
+        if: ${{ !cancelled() && env.FABER_BIN != '' }}
+        working-directory: libs/tela
+        env:
+          LIBRARY_HOME: ${{ github.workspace }}/libs
+        run: ./scripta/check-consumer
+
+      - name: Import as a Latin consumer (check-locale-la)
+        if: ${{ !cancelled() && env.FABER_BIN != '' }}
+        working-directory: libs/tela
+        env:
+          FABER_LIBRARY_HOME: ${{ github.workspace }}/libs
+        run: ./scripta/check-locale-la
