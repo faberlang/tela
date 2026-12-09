@@ -278,7 +278,7 @@ fn panel(PanelProps props) → tela.View {
     mut list<tela.Attribute> attributes ← [
         tela.Attribute { name = "role", value = "region" }
     ]
-    if not (props.title ≡ "") {
+    if ¬ (props.title ≡ "") {
         attributes.append(tela.Attribute { name = "aria-label", value = props.title })
     }
     return tela.element_full(
@@ -345,7 +345,7 @@ fn metric(MetricProps props) → tela.View {
         tela.element_view(tela.html_space(), "dt", [ tela.text_view(props.label) ]),
         tela.element_view(tela.html_space(), "dd", [ tela.text_view(props.value) ])
     ]
-    if not (props.delta ≡ "") {
+    if ¬ (props.delta ≡ "") {
         children.append(tela.element_view(tela.html_space(), "dd", [ tela.text_view(props.delta) ]))
     }
     return tela.element_full(
@@ -426,7 +426,7 @@ fn table_body_cells(string name, int row, list<string> cells) → list<tela.View
 @ public
 fn table(TableProps props) → tela.View {
     mut list<tela.View> children ← empty
-    if not (props.caption ≡ "") {
+    if ¬ (props.caption ≡ "") {
         children.append(tela.element_view(
             tela.html_space(),
             "caption",
@@ -533,7 +533,7 @@ fn segmented_live_region() → tela.View {
 fn segmented_options(SegmentedProps props) → list<tela.View> {
     mut list<tela.View> options ← empty
     mut int i ← 1
-    while i ≤ props.options.length() {
+    while i ≼ props.options.length() {
         let string identity ← "ref-seg-" + props.name + "-" + "§"(i)
         let string option ← props.options[i - 1]
         let bool selected ← identity ≡ props.selected
@@ -595,7 +595,7 @@ fn button_event() → string {
 @ public
 fn button(ButtonProps props) → tela.View {
     mut list<tela.Attribute> attributes ← empty
-    if not (props.aria_label ≡ "") {
+    if ¬ (props.aria_label ≡ "") {
         attributes.append(tela.Attribute { name = "aria-label", value = props.aria_label })
     }
     if props.state ≡ "disabled" {
@@ -639,7 +639,7 @@ fn field_input_props(string name, string label, string value, string error, stri
 # Non-empty error → aria-invalid "true"; otherwise "false".
 @ public
 fn field_invalid(FieldInputProps props) → string {
-    if not (props.error ≡ "") then return "true"
+    if ¬ (props.error ≡ "") then return "true"
     return "false"
 }
 
@@ -650,10 +650,10 @@ fn field_input(FieldInputProps props) → tela.View {
     attributes.append(tela.Attribute { name = "type", value = "text" })
     attributes.append(tela.Attribute { name = "aria-label", value = props.label })
     attributes.append(tela.Attribute { name = "aria-invalid", value = field_invalid(props) })
-    if not (props.error ≡ "") {
+    if ¬ (props.error ≡ "") {
         attributes.append(tela.Attribute { name = "aria-describedby", value = "form-error-" + props.name })
     }
-    if not (props.value ≡ "") {
+    if ¬ (props.value ≡ "") {
         attributes.append(tela.Attribute { name = "value", value = props.value })
     }
     if props.disabled ≡ "disabled" {
@@ -673,7 +673,7 @@ fn field_input(FieldInputProps props) → tela.View {
 @ public
 fn field_error_region(string name, string error) → tela.View {
     mut list<tela.View> children ← empty
-    if not (error ≡ "") {
+    if ¬ (error ≡ "") {
         children.append(tela.text_view(error))
     }
     return tela.element_full(
@@ -739,7 +739,7 @@ fn field_announcement(FieldInputProps ante, FieldInputProps post) → string {
     if ante.value ≡ post.value and ante.error ≡ post.error {
         return ""
     }
-    if not (post.error ≡ "") {
+    if ¬ (post.error ≡ "") {
         return "form-field-" + post.name + " invalid: " + post.error
     }
     return "form-field-" + post.name + " valid"

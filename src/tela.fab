@@ -312,21 +312,21 @@ fn validate_tree(View v) → bool {
         }
         case Fragment let children {
             for from children let child {
-                if not validate_tree(child) then return false
+                if ¬ validate_tree(child) then return false
             }
             return true
         }
         case ElementNode let identity, space, tag_name, attributes, properties, children {
             let string space_text ← space_name(space)
-            if not validate.valid_space(space_text) then return false
-            if not validate.valid_name_in_space(tag_name, space_text) then return false
+            if ¬ validate.valid_space(space_text) then return false
+            if ¬ validate.valid_name_in_space(tag_name, space_text) then return false
             for from attributes let attr {
-                if not validate.valid_attribute_name(attr.name) then return false
+                if ¬ validate.valid_attribute_name(attr.name) then return false
             }
             let bool has_children ← children.length() ≻ 0
-            if not validate.valid_void_structure(tag_name, has_children) then return false
+            if ¬ validate.valid_void_structure(tag_name, has_children) then return false
             for from children let child {
-                if not validate_tree(child) then return false
+                if ¬ validate_tree(child) then return false
             }
             return true
         }
@@ -405,7 +405,7 @@ fn serialize_view(View v) → string {
 # over author order.
 @ public
 fn html_view(View v) → string ∪ none {
-    if not validate_tree(v) then return null
+    if ¬ validate_tree(v) then return null
     return serialize_view(v)
 }
 
@@ -546,12 +546,12 @@ fn token_name_valid(string name) → bool {
 @ public
 fn theme_has_core_tokens(Theme theme) → bool {
     let list<string> core ← core_tokens()
-    return core.all(string t ∴ theme_has_token(theme, t))
+    return core.all(fn (string t) capture → bool ∴ theme_has_token(theme, t))
 }
 
 @ public
 fn theme_has_token(Theme theme, string name) → bool {
-    return theme.tokens.any(Token t ∴ t.name ≡ name)
+    return theme.tokens.any(fn (Token t) capture → bool ∴ t.name ≡ name)
 }
 
 # Public theme renderer verb (policy (b)): emits the token layer as one
@@ -563,9 +563,9 @@ fn theme_has_token(Theme theme, string name) → bool {
 @ public
 fn theme_css(Theme theme) → string ∪ none {
     let Style ∪ none style_result ← theme_style(theme)
-    if style_result is none then return null
+    if style_result ⊨ none then return null
     let Style tokens ← Style { rules = style_result!.rules }
-    if not style_valid(tokens) then return null
+    if ¬ style_valid(tokens) then return null
     return css(tokens)
 }
 
@@ -577,12 +577,12 @@ fn theme_css(Theme theme) → string ∪ none {
 # Deterministic bytes over author order.
 @ public
 fn theme_style(Theme theme) → Style ∪ none {
-    if not theme_has_core_tokens(theme) then return null
+    if ¬ theme_has_core_tokens(theme) then return null
     mut list<Declaration> declarations ← empty
     mut int i ← 0
     while i ≺ theme.tokens.length() {
         let Token token ← theme.tokens[i]
-        if not token_name_valid(token.name) then return null
+        if ¬ token_name_valid(token.name) then return null
         mut bool duplicate ← false
         mut int j ← 0
         while j ≺ i {
@@ -593,7 +593,7 @@ fn theme_style(Theme theme) → Style ∪ none {
             }
             j ← j + 1
         }
-        if not duplicate {
+        if ¬ duplicate {
             declarations.append(Declaration { name = token_property_name(token.name), value = token.value })
         }
         i ← i + 1
@@ -696,7 +696,7 @@ fn deduplicated_bundles(list<Bundle> bundles) → list<Bundle> ∪ none {
             }
             j ← j + 1
         }
-        if not duplicate {
+        if ¬ duplicate {
             unique.append(bundle)
         }
         i ← i + 1
@@ -724,7 +724,7 @@ fn dependencies_met(list<Order> orders, string identity, list<string> placed) �
         if order.identity ≡ identity {
             mut int j ← 0
             while j ≺ order.depends.length() {
-                if not in_list(placed, order.depends[j]) then return false
+                if ¬ in_list(placed, order.depends[j]) then return false
                 j ← j + 1
             }
             return true
@@ -831,36 +831,36 @@ fn assemble(Theme theme, Style ∪ none reset, list<Bundle> components, list<Ord
     # like every other layer — the emitted layer lives inside a raw-text
     # style block).
     let Style ∪ none tokens_result ← theme_style(theme)
-    if tokens_result is none then return null
+    if tokens_result ⊨ none then return null
     let Style tokens ← Style { rules = tokens_result!.rules }
-    if not style_valid(tokens) then return null
+    if ¬ style_valid(tokens) then return null
 
     # tela.reset — validity only (emission order handled below); v1 ships no
     # reset by default, so the layer emits only when a bundle is provided.
-    if reset not is none {
-        if not style_valid(Style { rules = reset!.rules }) then return null
+    if reset ⊭ none {
+        if ¬ style_valid(Style { rules = reset!.rules }) then return null
     }
 
     # tela.components — dedup + fail-closed rule shape, input order.
     let list<Bundle> ∪ none unique_components ← deduplicated_bundles(components)
-    if unique_components is none then return null
+    if unique_components ⊨ none then return null
     let list<Bundle> empty_components ← empty
     let list<Bundle> final_components ← unique_components coalesce empty_components
     mut int ci ← 0
     while ci ≺ final_components.length() {
-        if not style_valid(final_components[ci].style) then return null
+        if ¬ style_valid(final_components[ci].style) then return null
         ci ← ci + 1
     }
 
     # Library packages — dedup, rule shape, then topo order over the explicit
     # orders map (every bundle identity must appear in orders).
     let list<Bundle> ∪ none unique_bundles ← deduplicated_bundles(bundles)
-    if unique_bundles is none then return null
+    if unique_bundles ⊨ none then return null
     let list<Bundle> empty_bundles ← empty
     let list<Bundle> final_bundles ← unique_bundles coalesce empty_bundles
     mut int li ← 0
     while li ≺ final_bundles.length() {
-        if not style_valid(final_bundles[li].style) then return null
+        if ¬ style_valid(final_bundles[li].style) then return null
         li ← li + 1
     }
     mut list<string> identities ← empty
@@ -870,18 +870,18 @@ fn assemble(Theme theme, Style ∪ none reset, list<Bundle> components, list<Ord
         m ← m + 1
     }
     let list<string> ∪ none libraries_result ← topological_order(orders, identities)
-    if libraries_result is none then return null
+    if libraries_result ⊨ none then return null
     let list<string> empty_libraries ← empty
     let list<string> libraries ← libraries_result coalesce empty_libraries
 
     # tela.applicatio — the last layer; validity only.
-    if applicatio not is none {
-        if not style_valid(Style { rules = applicatio!.style.rules }) then return null
+    if applicatio ⊭ none {
+        if ¬ style_valid(Style { rules = applicatio!.style.rules }) then return null
     }
 
     # Assemble the ordered Style — layer order IS emission order.
     mut list<Rule> rules ← empty
-    if reset not is none {
+    if reset ⊭ none {
         for from reset!.rules let rule {
             rules.append(rule)
         }
@@ -899,13 +899,13 @@ fn assemble(Theme theme, Style ∪ none reset, list<Bundle> components, list<Ord
     mut int ord ← 0
     while ord ≺ libraries.length() {
         let Style ∪ none style ← bundle_for(libraries[ord], final_bundles)
-        if style is none then return null
+        if style ⊨ none then return null
         for from style!.rules let rule {
             rules.append(rule)
         }
         ord ← ord + 1
     }
-    if applicatio not is none {
+    if applicatio ⊭ none {
         for from applicatio!.style.rules let rule {
             rules.append(rule)
         }

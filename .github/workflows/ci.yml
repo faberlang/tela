@@ -1,0 +1,60 @@
+# Checks the tela library source with a released faber. It runs on a GitHub-hosted runner and builds
+# nothing: it downloads faber from faberlang/releases (default `faber-edge`, the newest build of
+# radix main) and runs scripta/check-src.
+#
+# The nightly run is what catches a Faber language change that breaks tela.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "45 8 * * *"      # 03:45 EST, after radix's nightly runs
+  workflow_dispatch:
+    inputs:
+      faber:
+        description: "faberlang/releases tag to check with (faber-edge, or a faber-vX.Y.Z release)"
+        required: false
+        default: faber-edge
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TRIPLE: x86_64-unknown-linux-gnu
+      FABER_TAG: ${{ inputs.faber || 'faber-edge' }}
+    steps:
+      # The checkout sits at libs/tela so libs/ is a library home that holds only tela.
+      - uses: actions/checkout@v4
+        with:
+          path: libs/tela
+
+      - name: Take faber (${{ env.FABER_TAG }})
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/faber"; rm -rf "$d"; mkdir -p "$d"
+          gh release download "$FABER_TAG" --repo faberlang/releases --dir "$d" \
+            --pattern "faber-v*-$TRIPLE.tar.gz" --pattern "faber-v*-$TRIPLE.tar.gz.sha256" \
+            --pattern "faber-v*-$TRIPLE.identity.json"
+          (cd "$d" && sha256sum -c ./*.tar.gz.sha256)
+          tar xzf "$d"/*.tar.gz -C "$d"
+          echo "FABER_BIN=$d/bin/faber" >> "$GITHUB_ENV"
+          commit=$(python3 -c 'import glob, json, sys; print(json.load(open(glob.glob(sys.argv[1] + "/*.identity.json")[0]))["sourceCommit"])' "$d")
+          echo "faber from $FABER_TAG, radix ${commit:0:10}: $("$d/bin/faber" --version 2>&1 | head -n 1)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the library source (check-src)
+        working-directory: libs/tela
+        env:
+          LIBRARY_HOME: ${{ github.workspace }}/libs
+        run: ./scripta/check-src
