@@ -143,23 +143,23 @@ fn unescape(string text) → string {
     while i ≺ text.length() {
         mut string fragment ← text.slice(i, i + 1) ⊥ ""
         mut int step ← 1
-        if not (i + 6 ≻ text.length()) and (text.slice(i, i + 6) ⊥ "") ≡ "&quot;" {
+        if ¬ (i + 6 ≻ text.length()) and (text.slice(i, i + 6) ⊥ "") ≡ "&quot;" {
             fragment ← "§"('"')
             step ← 6
         }
-        if not (i + 5 ≻ text.length()) and (text.slice(i, i + 5) ⊥ "") ≡ "&#39;" {
+        if ¬ (i + 5 ≻ text.length()) and (text.slice(i, i + 5) ⊥ "") ≡ "&#39;" {
             fragment ← "'"
             step ← 5
         }
-        if not (i + 5 ≻ text.length()) and (text.slice(i, i + 5) ⊥ "") ≡ "&amp;" {
+        if ¬ (i + 5 ≻ text.length()) and (text.slice(i, i + 5) ⊥ "") ≡ "&amp;" {
             fragment ← "&"
             step ← 5
         }
-        if not (i + 4 ≻ text.length()) and (text.slice(i, i + 4) ⊥ "") ≡ "&lt;" {
+        if ¬ (i + 4 ≻ text.length()) and (text.slice(i, i + 4) ⊥ "") ≡ "&lt;" {
             fragment ← "<"
             step ← 4
         }
-        if not (i + 4 ≻ text.length()) and (text.slice(i, i + 4) ⊥ "") ≡ "&gt;" {
+        if ¬ (i + 4 ≻ text.length()) and (text.slice(i, i + 4) ⊥ "") ≡ "&gt;" {
             fragment ← ">"
             step ← 4
         }
@@ -174,16 +174,16 @@ fn parse_identities(string text) → list<string> {
     mut list<string> identities ← empty
     mut int i ← 0
     while i ≺ text.length() {
-        if not (i + 12 ≻ text.length()) and (text.slice(i, i + 12) ⊥ "") ≡ identity_marker() {
+        if ¬ (i + 12 ≻ text.length()) and (text.slice(i, i + 12) ⊥ "") ≡ identity_marker() {
             mut string raw ← ""
             mut int j ← i + 12
             mut bool terminated ← false
-            while j ≺ text.length() and not terminated {
+            while j ≺ text.length() and ¬ terminated {
                 let string ch ← text.slice(j, j + 1) ⊥ ""
                 if ch ≡ "§"('"') {
                     terminated ← true
                 }
-                if not (ch ≡ "§"('"')) {
+                if ¬ (ch ≡ "§"('"')) {
                     raw ← raw + ch
                 }
                 j ← j + 1
@@ -192,7 +192,7 @@ fn parse_identities(string text) → list<string> {
                 identities.append(unescape(raw))
                 i ← j
             }
-            if not terminated {
+            if ¬ terminated {
                 i ← i + 1
             }
         } else {
@@ -209,16 +209,16 @@ fn parse_identities(string text) → list<string> {
 fn element_tag(string text, string identity) → string ∪ none {
     mut int i ← 0
     while i ≺ text.length() {
-        if not (i + 12 ≻ text.length()) and (text.slice(i, i + 12) ⊥ "") ≡ identity_marker() {
+        if ¬ (i + 12 ≻ text.length()) and (text.slice(i, i + 12) ⊥ "") ≡ identity_marker() {
             mut string raw ← ""
             mut int j ← i + 12
             mut bool terminated ← false
-            while j ≺ text.length() and not terminated {
+            while j ≺ text.length() and ¬ terminated {
                 let string ch ← text.slice(j, j + 1) ⊥ ""
                 if ch ≡ "§"('"') {
                     terminated ← true
                 }
-                if not (ch ≡ "§"('"')) {
+                if ¬ (ch ≡ "§"('"')) {
                     raw ← raw + ch
                 }
                 j ← j + 1
@@ -226,23 +226,23 @@ fn element_tag(string text, string identity) → string ∪ none {
             if terminated and unescape(raw) ≡ identity {
                 mut int a ← i
                 mut bool found ← false
-                while a ≻ 0 and not found {
+                while a ≻ 0 and ¬ found {
                     let string ch ← text.slice(a - 1, a) ⊥ ""
                     if ch ≡ "<" {
                         found ← true
                     }
-                    if not (ch ≡ "<") {
+                    if ¬ (ch ≡ "<") {
                         a ← a - 1
                     }
                 }
                 mut int b ← j
                 mut bool closed ← false
-                while b ≺ text.length() and not closed {
+                while b ≺ text.length() and ¬ closed {
                     let string ch ← text.slice(b, b + 1) ⊥ ""
                     if ch ≡ ">" {
                         closed ← true
                     }
-                    if not (ch ≡ ">") {
+                    if ¬ (ch ≡ ">") {
                         b ← b + 1
                     }
                 }
@@ -273,12 +273,12 @@ fn tag_name(string tag) → string {
     mut string result ← ""
     mut int i ← 1
     mut bool finished ← false
-    while i ≺ tag.length() and not finished {
+    while i ≺ tag.length() and ¬ finished {
         let string ch ← tag.slice(i, i + 1) ⊥ ""
         if ch ≡ " " or ch ≡ ">" {
             finished ← true
         }
-        if not (ch ≡ " ") and not (ch ≡ ">") {
+        if ¬ (ch ≡ " ") and ¬ (ch ≡ ">") {
             result ← result + ch
         }
         i ← i + 1
@@ -307,7 +307,7 @@ fn duplicate_identities(list<string> collection) → list<string> {
     mut int i ← 0
     while i ≺ collection.length() {
         let string identity ← collection[i]
-        if count_occurrences(collection, identity) ≻ 1 and not duplicates.contains(identity) {
+        if count_occurrences(collection, identity) ≻ 1 and ¬ duplicates.contains(identity) {
             duplicates.append(identity)
         }
         i ← i + 1
@@ -328,7 +328,7 @@ fn duplicate_identities(list<string> collection) → list<string> {
 @ public
 fn identities_from_nodes(list<dom.DomNode> ∪ none nodes) → list<string> {
     mut list<string> result ← empty
-    if nodes not is none {
+    if nodes ⊭ none {
         mut int i ← 0
         while i ≺ nodes.length() {
             result.append(nodes[i].identity)
@@ -341,7 +341,7 @@ fn identities_from_nodes(list<dom.DomNode> ∪ none nodes) → list<string> {
 @ public
 fn tags_from_nodes(list<dom.DomNode> ∪ none nodes) → list<string> {
     mut list<string> result ← empty
-    if nodes not is none {
+    if nodes ⊭ none {
         mut int i ← 0
         while i ≺ nodes.length() {
             result.append(nodes[i].tag)
@@ -391,7 +391,7 @@ fn binding_status(
     if count_occurrences(present_identities, identity) ≡ 1 and count_occurrences(view_identities, identity) ≡ 1 {
         let string tag_view ← tag_name(element_tag(markup, identity) coalesce "")
         let string present_tag ← tag_at(identity, present_identities, present_tags)
-        if not (tag_view ≡ "") and not (present_tag ≡ "") and tag_view ≡ present_tag {
+        if ¬ (tag_view ≡ "") and ¬ (present_tag ≡ "") and tag_view ≡ present_tag {
             bind ← true
         }
     }
@@ -433,7 +433,7 @@ fn hydration_diagnostics(
     mut int ek ← 0
     while ek ≺ present_identities.length() {
         let string identity ← present_identities[ek]
-        if not view_identities.contains(identity) {
+        if ¬ view_identities.contains(identity) {
             diagnostics.append("foreign:" + identity)
         }
         ek ← ek + 1
@@ -444,7 +444,7 @@ fn hydration_diagnostics(
         if count_occurrences(present_identities, identity) ≡ 1 and count_occurrences(view_identities, identity) ≡ 1 {
             let string tag_view ← tag_name(element_tag(markup, identity) coalesce "")
             let string present_tag ← tag_at(identity, present_identities, present_tags)
-            if not (tag_view ≡ "") and not (present_tag ≡ "") and tag_view ≢ present_tag {
+            if ¬ (tag_view ≡ "") and ¬ (present_tag ≡ "") and tag_view ≢ present_tag {
                 diagnostics.append("changed:" + identity)
             }
         }
@@ -471,9 +471,9 @@ fn mount(dom.Scope scope, tela.View view, tela.Theme theme) → Mounted ∪ none
     # null only for a null scope) never mounts — no partial region. The
     # nullable checks run against the call / the bound nullable
     # (fix:prim-nullable workaround).
-    if tela.html_view(view) is none then return null
+    if tela.html_view(view) ⊨ none then return null
     let string markup ← tela.html_view(view) coalesce ""
-    if tela.theme_css(theme) is none then return null
+    if tela.theme_css(theme) ⊨ none then return null
     let string css ← tela.theme_css(theme) coalesce ""
 
     let list<string> view_identities ← parse_identities(markup)
@@ -483,7 +483,7 @@ fn mount(dom.Scope scope, tela.View view, tela.Theme theme) → Mounted ∪ none
     # lists the policy fns consume. The Scope.textus_praesens carrier is
     # GONE — the pre-existing state is READ from the DOM, never carried.
     let list<dom.DomNode> ∪ none nodes ← dom.snapshot(scope)
-    if nodes is none then return null
+    if nodes ⊨ none then return null
     let list<string> present_identities ← identities_from_nodes(nodes)
     let list<string> present_tags ← tags_from_nodes(nodes)
 
@@ -539,12 +539,12 @@ fn mount(dom.Scope scope, tela.View view, tela.Theme theme) → Mounted ∪ none
 
 @ public
 fn replace(Mounted m, tela.View view) → tela.Update ∪ none {
-    if tela.html_view(view) is none then return null
+    if tela.html_view(view) ⊨ none then return null
     mut list<tela.Effect> effects ← empty
-    if not (m.focused_identity ≡ "") {
+    if ¬ (m.focused_identity ≡ "") {
         effects.append(tela.restore(m.focused_identity))
     }
-    if not (m.target_identity ≡ "") {
+    if ¬ (m.target_identity ≡ "") {
         effects.append(tela.direct(m.target_identity))
     }
     effects.append(tela.anchor(m.root.identity))

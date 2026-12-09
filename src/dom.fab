@@ -381,9 +381,8 @@ fn prevent_default(DomEvent event) → DomEvent {
     return DomEvent { kind = event.kind, default_prevented = true }
 }
 
-@ future
 @ public
-fn fetch_text(FetchRequest request) → FetchResponse ⇥ string {
+fn fetch_text(FetchRequest request) async → FetchResponse ⇥ string {
     print request
     return FetchResponse { status = 0, ok = false, body = "" }
 }
