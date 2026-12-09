@@ -54,6 +54,10 @@ jobs:
           commit=$(python3 -c 'import glob, json, sys; print(json.load(open(glob.glob(sys.argv[1] + "/*.identity.json")[0]))["sourceCommit"])' "$d")
           echo "faber from $FABER_TAG, radix ${commit:0:10}: $("$d/bin/faber" --version 2>&1 | head -n 1)" | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # faber build of a browser-app product runs tsc from PATH.
+      - name: Take TypeScript
+        run: npm install --global --no-fund --no-audit typescript@6.0.3 && tsc --version
+
       - name: Check the library source (check-src)
         working-directory: libs/tela
         env:
