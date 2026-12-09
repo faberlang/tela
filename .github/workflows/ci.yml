@@ -88,4 +88,6 @@ jobs:
         env:
           LIBRARY_HOME: ${{ github.workspace }}/libs
           TELA_BROWSER: "1"
+          # Ubuntu 24.04 blocks Chrome's user-namespace sandbox for unprivileged users.
+          CHROME_FLAGS: --no-sandbox
         run: ./scripta/check-apps
