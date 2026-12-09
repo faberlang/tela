@@ -147,31 +147,31 @@ class FetchResponse {
 }
 
 @ public
-type EventHandler = (DomEvent) → void
+type EventHandler = (DomEvent) capture → void
 
 @ public
-type InputHandler = (Element, string) → void
+type InputHandler = (Element, string) capture → void
 
 @ public
-type SubmitHandler = (Element) → void
+type SubmitHandler = (Element) capture → void
 
 @ public
-type FrameHandler = (FrameState) → void
+type FrameHandler = (FrameState) capture → void
 
 @ public
-type ResizeHandler = (ResizeState) → void
+type ResizeHandler = (ResizeState) capture → void
 
 @ public
-type KeyboardHandler = (KeyboardState) → void
+type KeyboardHandler = (KeyboardState) capture → void
 
 @ public
-type PointerHandler = (PointerState) → void
+type PointerHandler = (PointerState) capture → void
 
 @ public
-type FocusHandler = (FocusState) → void
+type FocusHandler = (FocusState) capture → void
 
 @ public
-type PointerLockHandler = (PointerLockState) → void
+type PointerLockHandler = (PointerLockState) capture → void
 
 @ public
 fn scope(string selector) → Scope {
