@@ -494,7 +494,7 @@ for f in "$ROOT"/exempla/*.fab; do
       # resolves through the tela-dom seam module.
       cat "$SCRATCH/browser-driver.ts" >> "$SCRATCH/exempla-$name.ts"
       ;;
-    validation|serializer|thema|assemble|behavior|reference)
+    validation|serializer|thema|assemble|behavior|catalog)
       # The exempla emit's import graph (tela:validate / tela:tela /
       # tela:reference) resolves against the assembled library modules.
       ;;

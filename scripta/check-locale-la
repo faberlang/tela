@@ -91,10 +91,10 @@ echo "check-locale-la: positive canonical English fallback"
 expect_ok "$PROOF/canonical-members.fab"
 
 echo "check-locale-la: negative invented Latin members"
-expect_codes "$PROOF/invented-members.fab" "SEM002:qualified_type_not_exported"
+expect_codes "$PROOF/invented-members.fab" "E0521"
 
 echo "check-locale-la: negative missing English export"
-expect_codes "$PROOF/absent-member.fab" "SEM004:namespace_missing_export"
+expect_codes "$PROOF/absent-member.fab" "E0538"
 
 # Emit keeps the canonical English member names (radix contract, recorded in
 # the radix lane's `proof(locale): Latin consumer imports English tela via
