@@ -19,6 +19,7 @@
 //
 // Any page exception, console error, or failed module load fails the run.
 // Chrome is CHROME_BIN, else the macOS app path, else google-chrome/chromium on PATH.
+// CHROME_FLAGS adds launch flags (CI on Ubuntu passes --no-sandbox).
 
 import { spawn } from "node:child_process";
 import { createReadStream, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
@@ -76,10 +77,15 @@ const chrome = spawn(
     "--no-default-browser-check",
     "--remote-debugging-port=0",
     `--user-data-dir=${profile}`,
+    ...(process.env.CHROME_FLAGS ?? "").split(/\s+/).filter(Boolean),
     "about:blank",
   ],
-  { stdio: "ignore" },
+  { stdio: ["ignore", "ignore", "pipe"] },
 );
+let chromeStderr = "";
+chrome.stderr.on("data", (chunk) => {
+  chromeStderr = (chromeStderr + chunk).slice(-2000);
+});
 
 let exitCode = 1;
 let ws;
@@ -88,7 +94,7 @@ try {
   const portFile = join(profile, "DevToolsActivePort");
   const deadline = Date.now() + 15000;
   while (!existsSync(portFile) || readFileSync(portFile, "utf8").split("\n").length < 2) {
-    if (Date.now() > deadline) throw new Error("Chrome did not start (no DevToolsActivePort)");
+    if (Date.now() > deadline) throw new Error(`Chrome did not start (no DevToolsActivePort)\n${chromeStderr}`);
     await new Promise((ok) => setTimeout(ok, 50));
   }
   const devtoolsPort = readFileSync(portFile, "utf8").split("\n")[0].trim();
