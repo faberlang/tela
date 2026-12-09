@@ -1,9 +1,15 @@
+// The declarative counter: every click re-renders the region from state.
+const count = `document.querySelector(".count")?.textContent`;
+
 export default async function (page) {
-  await page.waitFor(`document.querySelector(".count").textContent === "0"`, "controller mounted (count 0)");
-  page.expect(await page.text(".count"), "0", "initial count");
-  await page.click("button");
-  await page.click("button");
-  await page.click("button");
-  await page.waitFor(`document.querySelector(".count").textContent === "3"`, "count reaches 3");
-  page.expect(await page.text(".count"), "3", "count after three clicks");
+  await page.waitFor(`${count} === "0"`, "controller mounted (count 0)");
+  for (let i = 0; i < 3; i += 1) await page.click('[data-tela="inc"]');
+  await page.waitFor(`${count} === "3"`, "count reaches 3");
+  page.expect(await page.text(".count"), "3", "count after three increments");
+  await page.click('[data-tela="dec"]');
+  await page.waitFor(`${count} === "2"`, "count reaches 2");
+  page.expect(await page.text(".count"), "2", "count after a decrement");
+  await page.click('[data-tela="reset"]');
+  await page.waitFor(`${count} === "0"`, "count resets");
+  page.expect(await page.text(".count"), "0", "count after reset");
 }
