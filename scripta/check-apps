@@ -6,10 +6,8 @@
 # Phase 2 (TELA_BROWSER=1): `faber build` each app's browser product, then run
 # its tests/browser.test.mjs in headless Chrome via scripta/browser-test.mjs.
 #
-# Phase 2 is the real target but cannot pass on faber 1.34: the browser-app
-# build fails its own TypeScript check (faberlang/radix#12707) and the product
-# ships no browser-loadable @faber/runtime (faberlang/radix#12708). CI runs
-# phase 1 only until those land; then CI sets TELA_BROWSER=1.
+# CI sets TELA_BROWSER=1. Phase 2 needs a faber whose browser-app product ships
+# a browser-loadable @faber/runtime (faber-edge from 2026-12-09 on).
 #
 #   FABER_BIN     faber to use (default: `faber` on PATH)
 #   LIBRARY_HOME  directory holding this checkout as `tela/`
