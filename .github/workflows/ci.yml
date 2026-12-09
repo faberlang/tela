@@ -1,7 +1,7 @@
 # Checks the tela library source, and tela as imported by a consumer, with a released faber. It runs
 # on a GitHub-hosted runner and builds nothing: it downloads faber from faberlang/releases (default
-# `faber-edge`, the newest build of radix main) and runs scripta/check-src, check-consumer and
-# check-locale-la.
+# `faber-edge`, the newest build of radix main) and runs scripta/check-src, check-consumer,
+# check-locale-la and check-apps.
 #
 # The nightly run is what catches a Faber language change that breaks tela.
 name: CI
@@ -75,3 +75,12 @@ jobs:
         env:
           FABER_LIBRARY_HOME: ${{ github.workspace }}/libs
         run: ./scripta/check-locale-la
+
+      # Phase 1 only (faber check of each app). The build + headless-browser phase
+      # (TELA_BROWSER=1) waits on faberlang/radix#12707 and #12708.
+      - name: Check the browser apps (check-apps)
+        if: ${{ !cancelled() && env.FABER_BIN != '' }}
+        working-directory: libs/tela
+        env:
+          LIBRARY_HOME: ${{ github.workspace }}/libs
+        run: ./scripta/check-apps

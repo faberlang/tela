@@ -65,6 +65,7 @@ bound through [`bindings/ts.toml`](bindings/ts.toml).
 faber.toml     library provider metadata (provider `tela`)
 src/           public `tela:*` Faber modules
 exempla/       worked examples
+apps/          browser apps built with tela (built and driven in headless Chrome)
 runtime/       TypeScript host runtime for tela:dom and tela:canvas2d
 bindings/      host-binding manifest
 locale/        library-owned locale member fragments
