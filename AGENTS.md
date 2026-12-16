@@ -1,9 +1,9 @@
 # Tela Agent Instructions
 
-**Workspace work mode.** Ordinary development is **direct** in this
-checkout on `main`. Worktree packets under `../worktrees/<lane>/` are
-optional Tugboat isolation. Do not stand up lanes unless the operator
-asked. Container law: [`../AGENTS.md`](../AGENTS.md).
+**Workspace work mode.** Branch `peer/<topic>` off `origin/main`, push it,
+and open a PR — never the `agent/` prefix. Use
+`./lane acquire --repo tela peer/<topic>` from the parent workspace for
+isolated lanes. Container law: [`../AGENTS.md`](../AGENTS.md).
 
 Tela is the public Faber view-protocol package — typed HTML/SVG view values,
 fail-closed validation, and deterministic HTML + initial CSS serialization
@@ -23,7 +23,7 @@ file is the operating summary; the docs are the contract.
 | Path | Role |
 | --- | --- |
 | `faber.toml` | Package `tela`, provider `tela`, `[paths] source = "src"`, `[build] kind = "lib"`, `targets = ["rust", "ts"]`, `[reader] locale = "en"`, edition 2026, version `0.0.0` (versioning is a Stage 8 decision) |
-| `locale/<id>/pack.toml` | Library-owned member fragments (not reader keyword packs). `en` is identity; `la` projects public `tela:tela` names. Radix merges `locale/<consumer-locale>/pack.toml` into the consumer reader pack. Missing row = canonical source name. |
+| `locale/<id>/pack.toml` | Library-owned member fragments (not reader keyword packs). `en` is identity; `la` projects public `tela:tela` names. Faber merges `locale/<consumer-locale>/pack.toml` into the consumer reader pack. Missing row = canonical source name. |
 | `src/tela.fab` | The kernel — **one flat module** (imported as `tela:tela`), stdlib-only (no `norma`/`triga`/generated-Rust carrier dependency); import-free through U1, U3 adds ONE same-package sibling import (`tela:validate`) for the fail-closed glue |
 | `src/validate.fab` | Validation module (imported as `tela:validate`) — flat, import-free, public surface string/bool only |
 | `src/browser.fab` | Browser module (imported as `tela:browser`) — mount/update/dispose lifecycle + hydration over the `tela:dom` host seam; pure planners `mount(Scope, View, Theme) → Mounted ∪ null`, `replace`, `dispose` |
@@ -33,19 +33,19 @@ file is the operating summary; the docs are the contract.
 | `src/web.fab` | WebController annotation module (imported as `tela:web`) — the browser-app packaging entry contract; only the `WebController` annotation, import-free |
 | `exempla/` | Exempla-mode tests (`+++` frontmatter, `locale = "en"`); one exempla file per unit surface (e.g. `validation.fab`, `serializer.fab`) |
 | `scripta/` | Validation harnesses (Stage 1 U6: `check-compile`, `check-exempla`, `check-determinism`; `check-locale-la` for `locale/la/pack.toml`) |
-| `proof/locale-la/` | Latin-consumer proof of `locale/la/pack.toml` (owned here; Radix has no Tela fixture) |
+| `proof/locale-la/` | Latin-consumer proof of `locale/la/pack.toml` (owned here; `faber` has no Tela fixture) |
 | Speculum island | Consumer proof lives in `faberlang.dev/generator/src/tela_island.fab` — Latin Speculum imports `tela:tela`; `document_ir` stays the site serializer |
 | `docs/design/` | Design records (`identity-hydration.md`, `theme-protocol.md`, `browser-lifecycle.md`) |
 | `docs/factory/mvp/` | Campaign + delivery + policy docs (machine-managed goal inventory; no generated factory README) |
 | `spike/` | **Frozen Stage 0 evidence — no unit writes here** |
 | `proof/benchmark/` | Stage 1 U5 benchmark packages (`extension-lib/`, `canary-app/`, `libhome/`) |
 
-## Authoring constraints (recorded radix-lane workarounds — apply, don't fight)
+## Authoring constraints (recorded compiler workarounds — apply, don't fight)
 
 These are the recorded D/G gaps from Stage 0 evidence
 (`spike/stage-0-branch-a-b-evidence.md`, `docs/factory/mvp/stage-0-canary.md`)
 and the stage-0 closeout residual ("Faber dialect / authoring notes"). They
-constrain authoring surface until radix deliveries land; none are to be hidden
+constrain authoring surface until compiler deliveries land; none are to be hidden
 by framework-contract weakening.
 
 - **Flat-module + flat-provider-module rule (G4).** A callable whose signature
@@ -61,7 +61,7 @@ by framework-contract weakening.
   module names — a `fn html()` collides with the `Space.html` member
   binding (`SEM005.duplicate_definition`). Prefix helpers that shadow members
   (`html_space`, `svg_space`). This is why the HTML renderer verb is
-  **`html_view`** (U3 recorded + escalated; the G5 radix-lane fix restores
+  **`html_view`** (U3 recorded + escalated; the G5 compiler fix restores
   the exact `html` verb).
 - **Reserved-keyword spellings (G6).** Reserved `conversio` keywords are
   unavailable as identifiers — `fn tabula(...)` collides with the `tabula`
@@ -70,12 +70,12 @@ by framework-contract weakening.
 - **Field-name constraint (D2 → `nomen_tag`).** A field named `tag` collides
   with the TS emitter's discriminant (`type U = { tag: "V", tag: string }` →
   TS2300/TS2717). The working spelling is **`nomen_tag`**. (Re-checked clean
-  during U1; keep the spelling until a current sibling Radix probe proves
+  during U1; keep the spelling until a current `faber` probe proves
   the emitter collision is gone.)
 - **Nullable-identity routing (D3 → `new_identity`).** Direct non-null
   construction into a nullable union field misses the Rust `Some(...)` wrap
   (cargo E0308). Route non-null identity through the helper
-  `new_identity(v) → Identity ∪ null`; keep the workaround until the radix
+  `new_identity(v) → Identity ∪ null`; keep the workaround until the compiler
   D3 delivery lands.
 - **Namespace-helper pattern (G1 → `html_space`/`svg_space`).** Enum
   member value access through an imported namespace fails
@@ -92,7 +92,7 @@ by framework-contract weakening.
   imports (`* as ns`) + qualified references.
 - **Dialect note (spike evidence §6).** The Stage 0 build did not register
   `discretio` as a usable type name. Author with the spellings the current
-  kernel proves (`union`, `enum`, `class`, `fn`) until a sibling Radix
+  kernel proves (`union`, `enum`, `class`, `fn`) until a current `faber`
   probe closes the recorded gap.
 
 ## Vocabulary policy (policy (b) — SUPERSEDED by the English-first convention, U0 2026-08-09)
@@ -101,7 +101,7 @@ by framework-contract weakening.
 `CAMPAIGN.md` posture; the Stage 5 U0 convention). Tela uses the **EN keyword
 locale** (English keyword spellings) AND English identifiers for types,
 methods, fields, and plan types — the whole authoring surface is English.
-Latin is NOT Tela's internal form: Latin is Radix's canonical (unbiased)
+Latin is NOT Tela's internal form: Latin is Faber's canonical (unbiased)
 language form and the default surface for the standard library (norma).
 Calling a Latin-named stdlib function from English Tela is a calling detail
 (call sites keep their names). The former policy lock (stage-0-protocol-
@@ -159,37 +159,35 @@ Non-null `Identity` only; attributes use double quotes (`name="value"`).
 serialized into static HTML in Stage 1 (the `data-prop:` marker is
 superseded).
 
-## `FABER_LIBRARY_HOME` mechanics
+## Library-home mechanics
 
-- The container root `/Users/ianzepp/work/faberlang` is the default library
-  home (walks up to the directory containing `norma/src`). Provider `tela`
-  resolves from the container root once `tela/faber.toml` + `tela/src/` exist
-  (directory name == provider, as with `triga`).
+- The parent workspace directory is the default library home (pass
+  `--library-home <dir>` or configure `[paths] library_home` in `faber.toml`).
+  Provider `tela` resolves from the workspace root once `tela/faber.toml` +
+  `tela/src/` exist (directory name == provider, as with `triga`).
 - The benchmark composition (U5) additionally needs `extensionlib` to resolve:
   a benchmark-local `libhome/` (`tela/proof/benchmark/libhome/`) with symlinks
   (`tela → ../../..`, `extensionlib → ../extension-lib`) mirrors the proven
   Stage 0 spike mechanism and keeps the benchmark isolated.
-- `FABER_LIBRARY_HOME=<libhome> radix check <package>/src/*.fab` for package
+- `faber check --library-home <libhome> <package>/src/*.fab` for package
   imports.
 
 ## Validation (three lanes)
 
-Use the sibling Radix binary at `../radix/target/debug/radix` (or a
-packet's `radix/` when lanes are on). An installed `~/.cargo/bin/radix`
-may lag the workspace and is not validation authority.
+Use the installed `faber` binary (`~/.faber/bin/faber`) or a fresh build from a
+`faber` lane when verifying unreleased compiler fixes.
 Rust-lane cargo checks run in **scratch dirs outside the shared workspace**
-(`/tmp/…`). No workspace cargo suites (Cargo discipline, operator rule
-2026-08-07); full radix ladder stages 4–6 / `--e2e` are auditor-owned.
+(`/tmp/…`). No workspace cargo suites.
 
 ```text
-R=radix/target/debug/radix
-$R check src/tela.fab --locale en                         # kernel check
-$R check src/validate.fab --locale en                       # validate check
-$R check exempla/*.fab --locale en                        # exempla-mode check
-$R emit -t ts src/tela.fab > <scratch>/x.ts && tsc --noEmit   # TS lane
-$R emit -t rust src/tela.fab > /tmp/x.rs                  # Rust lane:
+F=faber
+$F check src/tela.fab --locale en                         # kernel check
+$F check src/validate.fab --locale en                       # validate check
+$F check exempla/*.fab --locale en                        # exempla-mode check
+$F emit -t ts src/tela.fab > <scratch>/x.ts && tsc --noEmit   # TS lane
+$F emit -t rust src/tela.fab > /tmp/x.rs                  # Rust lane:
 # scratch crate { Cargo.toml, src/main.rs } in /tmp, then cargo check --offline
-FABER_LIBRARY_HOME=<libhome> $R check <package>/src/*.fab  # package imports
+$F check --library-home <libhome> <package>/src/*.fab     # package imports
 git diff --check                                          # hygiene in tela/
 ```
 
@@ -216,10 +214,10 @@ The kernel's theme/token surface lives in the same flat module
 (`src/tela.fab` — `Scopulum`/`Thema` + `thema_css`, Stage 2 U1 e194621);
 exempla: `exempla/thema.fab`.
 
-- **`fix:<defect-id>` workaround-marker discipline.** Radix-lane
+- **`fix:<defect-id>` workaround-marker discipline.** Compiler
   workarounds are marked at the site (`fix:g4`, `fix:g5`,
   `fix:codegen001`, TS-emitter markers); **removal = grep-replace after
-  each radix fix lands** (e.g. `grep -rn 'fix:codegen001' src/` →
+  each compiler fix lands** (e.g. `grep -rn 'fix:codegen001' src/` →
   remove the markers once CODEGEN001 is fixed). A colliding locked verb is
   **escalated, never silently renamed** (the G5/G6 rule — the `html` →
   `html_view` precedent).
@@ -227,7 +225,7 @@ exempla: `exempla/thema.fab`.
   the 8-token core baseline is pinned in the kernel header (U1) — a theme
   must cover it or `thema_css` returns `null` (fail-closed). The theme
   verbs (`thema`, `scopulum`, `thema_css`) are collision-free (probed on
-  the Stage 1 Radix build). Renderer verbs stay English (policy (b));
+  the Stage 1 compiler build). Renderer verbs stay English (policy (b));
   protocol types stay Faber-Latin. Extension tokens use namespaced paths
   (`chart.axis.muted`) and are collected app-side (the compose-without /
   G4-independent pattern — never a provider export that trips
@@ -279,7 +277,7 @@ gate, and the segmented-control interaction proof.
   shortcuts — DOM operations flow through an explicit `Scope`.
 - **Export and workaround state.** The `fix:g4` WARN014 workaround for
   imported-sibling signatures is removed for `tela:browser`: `mount` and
-  `replace` export through the live file interface after the radix file-
+  `replace` export through the live file interface after the compiler file-
   interface delivery. The remaining `dom.on*` handler-typed WARN014 notes
   belong to the provider's handler exports and are recorded in `src/dom.fab`;
   they are not a tela:browser export failure. The former
@@ -315,7 +313,7 @@ gate, and the segmented-control interaction proof.
   records the workaround + escalation To mind; it never weakens the contract
   and never waits.
 - **`fix:<id>` discipline inventory.** Every applied workaround is marked at
-  the site in the module header; removal is a grep-replace after each radix
+  the site in the module header; removal is a grep-replace after each compiler
   fix lands. A colliding locked verb is escalated, never silently renamed
   (the G5/G6 rule).
 - **Determinism posture.** Determinism applies to **static/mount-time
@@ -336,6 +334,6 @@ gate, and the segmented-control interaction proof.
 
 The kernel is the Branch B shape — pure non-generic recursive `Visus` +
 adjacent typed behavior plan (Stage 3). Branch A (generic `Visus<Message>`)
-is the ideal end-state blocked only by radix defect D1; if D1 lands, the
+is the ideal end-state blocked only by compiler defect D1; if D1 lands, the
 Branch A re-spike is a decision point for a future stage — **never a
 mid-stage switch**.

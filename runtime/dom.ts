@@ -34,6 +34,15 @@ export type WebDomNode = {
 export type WebDomEvent = Event;
 export type WebDomSubscription = { readonly id: number; readonly dispose: () => void };
 export type WebDomEventHandler = (event: WebDomEvent) => void;
+export type WebDomAction = {
+  identity: string;
+  kind: string;
+  key: string;
+  value: string;
+  checked: boolean;
+};
+export type WebDomActionHandler = (action: WebDomAction) => void;
+export type WebDomHashHandler = (hash: string) => void;
 export type WebDomInputHandler = (element: WebDomElement, value: string) => void;
 export type WebDomSubmitHandler = (form: WebDomElement) => void;
 export type WebDomFrameState = {
@@ -347,6 +356,73 @@ export function webDomOnPointerLock(
     document.removeEventListener("pointerlockchange", emit);
     document.removeEventListener("pointerlockerror", emit);
   });
+}
+
+export function webDomHtmlSet(element: WebDomElement, html: string): void {
+  // Remember focus by data-tela identity so a re-render does not drop it.
+  const active = element.ownerDocument.activeElement;
+  const identity = active !== null && element.contains(active) ? active.getAttribute("data-tela") : null;
+  const field = active as HTMLInputElement | null;
+  const start = identity !== null && typeof field?.selectionStart === "number" ? field.selectionStart : null;
+  const end = identity !== null && typeof field?.selectionEnd === "number" ? field.selectionEnd : null;
+  element.innerHTML = html;
+  if (identity === null) {
+    return;
+  }
+  const next = Array.from(element.querySelectorAll("[data-tela]")).find(
+    (el) => el.getAttribute("data-tela") === identity,
+  );
+  if (next instanceof HTMLElement) {
+    next.focus();
+    if (start !== null && end !== null && "setSelectionRange" in next) {
+      try {
+        (next as HTMLInputElement).setSelectionRange(start, end);
+      } catch {
+        // Not every input type supports a selection (checkbox, number).
+      }
+    }
+  }
+}
+
+export function webDomOnAction(
+  root: WebDomElement,
+  eventName: string,
+  handler: WebDomActionHandler,
+): WebDomSubscription {
+  const listener = (event: Event): void => {
+    const target = event.target instanceof Element ? event.target : null;
+    const marked = target?.closest("[data-tela]") ?? null;
+    if (marked === null || !root.contains(marked)) {
+      return;
+    }
+    const field = marked as Partial<HTMLInputElement>;
+    handler({
+      identity: marked.getAttribute("data-tela") ?? "",
+      kind: event.type,
+      key: (event as KeyboardEvent).key ?? "",
+      value: typeof field.value === "string" ? field.value : "",
+      checked: field.checked === true,
+    });
+  };
+  // Capture phase so non-bubbling events (focus, blur) reach the root too.
+  root.addEventListener(eventName, listener, true);
+  return rememberSubscription(() => root.removeEventListener(eventName, listener, true));
+}
+
+export function webDomFocus(element: WebDomElement): void {
+  if (element instanceof HTMLElement) {
+    element.focus();
+  }
+}
+
+export function webDomLocationHash(): string {
+  return globalThis.location?.hash ?? "";
+}
+
+export function webDomOnHash(handler: WebDomHashHandler): WebDomSubscription {
+  const listener = (): void => handler(webDomLocationHash());
+  globalThis.addEventListener("hashchange", listener);
+  return rememberSubscription(() => globalThis.removeEventListener("hashchange", listener));
 }
 
 export function webDomPreventDefault(event: WebDomEvent): WebDomEvent {

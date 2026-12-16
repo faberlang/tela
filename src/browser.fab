@@ -598,3 +598,20 @@ fn focus_target(Mounted m, string identity) → Mounted {
         target_identity = identity
     }
 }
+
+# ---------------------------------------------------------------------------
+# The declarative loop: an app keeps its state, renders it to a tela.View,
+# and shows the view in a region root; dom.on_action on the same root turns
+# user events into Actions keyed by data-tela identity, the app updates its
+# state, and shows again.
+# ---------------------------------------------------------------------------
+
+# Render view into root, replacing its children. Fail-closed: a view that
+# html_view rejects leaves the DOM untouched and returns false.
+@ public
+fn show(dom.Element root, tela.View view) → bool {
+    if tela.html_view(view) ⊨ none then return false
+    dom.html_set(root, tela.html_view(view) coalesce "")
+    return true
+}
+

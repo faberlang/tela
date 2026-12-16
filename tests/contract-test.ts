@@ -154,7 +154,7 @@ function parseFab(source: string): FabFile {
       i += 1;
       continue;
     }
-    const fnMatch = /^fn\s+(\w+)\s*\(([^)]*)\)\s*→\s*(.+)$/.exec(line);
+    const fnMatch = /^fn\s+(\w+)\s*\(([^)]*)\)\s*(?:async\s+)?→\s*(.+)$/.exec(line);
     if (fnMatch !== null) {
       const name = fnMatch[1];
       const params = parseParams(fnMatch[2]);
@@ -184,7 +184,7 @@ function parseFab(source: string): FabFile {
 /** "Element ∪ null" -> "Element"; "FetchResponse ⇥ string" -> "FetchResponse". */
 function normalizeFabType(raw: string): string {
   return raw
-    .replace(/\s*∪\s*null\s*$/, "")
+    .replace(/\s*∪\s*(?:null|none)\s*$/, "")
     .replace(/\s*⇥\s*\w+\s*$/, "")
     .trim();
 }

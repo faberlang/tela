@@ -216,6 +216,24 @@ fn element_full(Identity ∪ none identity, Space space, string tag_name, list<A
     return variant ElementNode { identity = identity, space = space, tag_name = tag_name, attributes = attributes, properties = properties, children = children } ∷ View
 }
 
+# Short HTML constructors for app code: an attribute, an unmarked element,
+# and an element marked with a data-tela identity (the key dom.on_action
+# reports).
+@ public
+fn attr(string name, string value) → Attribute {
+    return Attribute { name = name, value = value }
+}
+
+@ public
+fn node(string tag_name, list<Attribute> attributes, list<View> children) → View {
+    return element_full(null, html_space(), tag_name, attributes, [], children)
+}
+
+@ public
+fn marked(string identity, string tag_name, list<Attribute> attributes, list<View> children) → View {
+    return element_full(new_identity(identity), html_space(), tag_name, attributes, [], children)
+}
+
 # ---------------------------------------------------------------------------
 # Central escaping (policy (a)2) — ONE escape path for text AND attribute
 # values. in_attribute selects the attribute escape set: & < > for text,
@@ -955,6 +973,21 @@ fn assemble(Theme theme, Style ∪ none reset, list<Bundle> components, list<Ord
 
 # EventName: the event value — a typed event-name carrier (policy (b) locked
 # spelling). Closure-free: an event carries a name, not behavior.
+# Action: one user action inside a rendered region, delivered by
+# tela:dom.on_action.
+# identity is the data-tela value of the nearest marked ancestor of the
+# event target (inclusive); key is KeyboardEvent.key ("" for other events);
+# value and checked read that marked element's DOM properties ("" / false
+# when it has none).
+@ public
+class Action {
+    mut string identity = ""
+    mut string kind = ""
+    mut string key = ""
+    mut string value = ""
+    mut bool checked = false
+}
+
 @ public
 class EventName {
     mut string name

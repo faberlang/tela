@@ -1,24 +1,49 @@
-# tela/apps/counter — the smallest stateful browser app: one WebController,
-# one click handler that keeps state in a class instance. It is the first
-# real-browser proof for tela (TodoMVC milestone 1); tests/browser.test.mjs
-# drives it in headless Chrome through scripta/check-apps.
+# apps/counter — the declarative loop at its smallest: state renders to a
+# tela.View, browser.show puts it in the region, and dom.on_action turns
+# clicks on data-tela-marked buttons into state changes.
 
+import from "tela:tela"
 import from "tela:dom"
+import from "tela:browser"
 import from "tela:web"
 
 class Counter {
     mut int count
 }
 
+fn button(string identity, string label) → tela.View {
+    return tela.marked(identity, "button", [tela.attr("type", "button")], [tela.text_view(label)])
+}
+
+fn view(Counter state) → tela.View {
+    let tela.View count ← tela.marked("count", "span", [tela.attr("class", "count")], [tela.text_view("§"(state.count))])
+    return tela.fragment_view([button("dec", "-1"), count, button("inc", "+1"), button("reset", "reset")])
+}
+
+fn update(mut Counter state, tela.Action action) → void {
+    switch action.identity {
+        case "inc" {
+            state.count ← state.count + 1
+        }
+        case "dec" {
+            state.count ← state.count - 1
+        }
+        case "reset" {
+            state.count ← 0
+        }
+        default {
+        }
+    }
+}
+
 @ WebController { selector = "#counter-app" }
 fn counter_controller(dom.Scope scope) → list<dom.Subscription> {
-    let dom.Element button ← dom.require(scope, "button")
-    let dom.Element label ← dom.require(scope, ".count")
-    let Counter state ← Counter { count ← 0 }
-    dom.text_set(label, "0")
-    let dom.Subscription clicks ← dom.on(button, "click", fn (dom.DomEvent ?) capture → void {
-        state.count ← state.count + 1
-        dom.text_set(label, "§"(state.count))
+    let dom.Element region ← dom.require(scope, ".region")
+    mut Counter state ← Counter { count ← 0 }
+    browser.show(region, view(state))
+    let dom.Subscription clicks ← dom.on_action(region, "click", fn (tela.Action action) capture → void {
+        update(mut state, action)
+        browser.show(region, view(state))
     })
     return [clicks]
 }
